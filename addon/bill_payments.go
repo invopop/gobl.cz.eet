@@ -19,10 +19,7 @@ func SaleNumber(pmt *bill.Payment) string {
 	if pmt == nil {
 		return ""
 	}
-	if pmt.Series == "" {
-		return pmt.Code.String()
-	}
-	return pmt.Series.String() + "/" + pmt.Code.String()
+	return pmt.Series.JoinWith("/", pmt.Code).String()
 }
 
 // SaleTotal is the payment's total the way EET receives it as the sale
