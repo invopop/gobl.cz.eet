@@ -8,6 +8,7 @@ import (
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/head"
 	"github.com/invopop/gobl/i18n"
+	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/tax"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +21,7 @@ func TestAddonRegistered(t *testing.T) {
 }
 
 func TestDefinitionsRegistered(t *testing.T) {
-	for _, key := range []cbc.Key{addon.ExtKeyUnit, addon.ExtKeyDevice, addon.ExtKeyMultipleTaxpayers, addon.ExtKeyPrepaidLoad} {
+	for _, key := range []cbc.Key{addon.ExtKeyMultipleTaxpayers, addon.ExtKeyPrepaidLoad} {
 		ext := tax.ExtensionForKey(key)
 		require.NotNil(t, ext, key)
 		assert.Equal(t, []cbc.Key{addon.V1}, ext.Usage.Keys)
@@ -34,8 +35,6 @@ func TestDefinitionsRegistered(t *testing.T) {
 // Each extension's usage names the schema the addon reads it from.
 func TestExtensionUsage(t *testing.T) {
 	tests := map[cbc.Key][]string{
-		addon.ExtKeyUnit:              {bill.ShortSchemaPayment},
-		addon.ExtKeyDevice:            {bill.ShortSchemaPayment},
 		addon.ExtKeyMultipleTaxpayers: {bill.ShortSchemaPayment},
 		addon.ExtKeyPrepaidLoad:       {bill.ShortSchemaPaymentLine},
 	}
@@ -55,4 +54,22 @@ func TestNoTags(t *testing.T) {
 	def := tax.AddonForKey(addon.V1)
 	require.NotNil(t, def)
 	assert.Empty(t, def.Tags)
+}
+
+// The unit and device are identities of the addon, read from the payment's
+// ordering.
+func TestIdentitiesRegistered(t *testing.T) {
+	def := tax.AddonForKey(addon.V1)
+	require.NotNil(t, def)
+	keys := make([]cbc.Key, 0, len(def.Identities))
+	for _, id := range def.Identities {
+		keys = append(keys, id.Key)
+		require.NotNil(t, id.Usage)
+		assert.Equal(t, []cbc.Key{addon.V1}, id.Usage.Keys)
+		assert.Equal(t, []string{org.ShortSchemaIdentity}, id.Usage.Schemas)
+		assert.Equal(t, []string{"$.ordering.identities[*]"}, id.Usage.Paths)
+	}
+	assert.Equal(t, []cbc.Key{addon.IdentityKeyUnit, addon.IdentityKeyDevice}, keys)
+	assert.Nil(t, tax.ExtensionForKey("cz-eet-unit"))
+	assert.Nil(t, tax.ExtensionForKey("cz-eet-device"))
 }

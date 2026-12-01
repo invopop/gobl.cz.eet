@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "3fa099bde3823b757954bd7fb668a375fb29d5e6bb33330b224dd385c8f6cc48"
+			"val": "4a7b924c4f0523d8d8c4600860642470e0241ae66a894f812be512dab82174d6"
 		}
 	},
 	"doc": {
@@ -20,16 +20,24 @@
 		"issue_date": "2027-06-01",
 		"issue_time": "18:04:12",
 		"currency": "CZK",
-		"ext": {
-			"cz-eet-device": "0001",
-			"cz-eet-unit": "1551"
-		},
 		"supplier": {
 			"name": "Fitness Vltava s.r.o.",
 			"tax_id": {
 				"country": "CZ",
 				"code": "27182819"
 			}
+		},
+		"ordering": {
+			"identities": [
+				{
+					"key": "cz-eet-unit",
+					"code": "1551"
+				},
+				{
+					"key": "cz-eet-device",
+					"code": "0001"
+				}
+			]
 		},
 		"lines": [
 			{

@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "aa0a049aeaa36cc54664c51df9717a62364985a1385764244d7f1d8720f95a95"
+			"val": "47a34da73ce43f3a8e4d67ec5f7a0f389aaafdb036c5e017c26e76bdd173839e"
 		}
 	},
 	"doc": {
@@ -20,9 +20,7 @@
 		"issue_time": "10:32:01",
 		"currency": "CZK",
 		"ext": {
-			"cz-eet-device": "5/5583",
-			"cz-eet-multiple-taxpayers": "true",
-			"cz-eet-unit": "555002"
+			"cz-eet-multiple-taxpayers": "true"
 		},
 		"supplier": {
 			"name": "Pozemky Kvído s.r.o.",
@@ -32,6 +30,16 @@
 			}
 		},
 		"ordering": {
+			"identities": [
+				{
+					"key": "cz-eet-unit",
+					"code": "555002"
+				},
+				{
+					"key": "cz-eet-device",
+					"code": "5/5583"
+				}
+			],
 			"issuer": {
 				"name": "Parkuj v klidu s.r.o.",
 				"tax_id": {

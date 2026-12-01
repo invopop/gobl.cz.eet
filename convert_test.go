@@ -545,10 +545,10 @@ func TestNewSaleData(t *testing.T) {
 			// supplier.
 			name: "delegated by one taxpayer",
 			change: func(pmt *bill.Payment) {
-				pmt.Ordering = &bill.Ordering{Issuer: &org.Party{
+				pmt.Ordering.Issuer = &org.Party{
 					Name:  "Čerpací stanice Brumlík s.r.o.",
 					TaxID: &tax.Identity{Country: "CZ", Code: "36055514"},
-				}}
+				}
 			},
 			check: func(t *testing.T, data *Data) {
 				assert.Equal(t, "CZ36055514", data.TaxID)
@@ -562,10 +562,10 @@ func TestNewSaleData(t *testing.T) {
 			name: "delegated by many taxpayers to a third party",
 			change: func(pmt *bill.Payment) {
 				pmt.Ext = pmt.Ext.Set(addon.ExtKeyMultipleTaxpayers, addon.ExtCodeTrue)
-				pmt.Ordering = &bill.Ordering{Issuer: &org.Party{
+				pmt.Ordering.Issuer = &org.Party{
 					Name:  "Parkuj v klidu s.r.o.",
 					TaxID: &tax.Identity{Country: "CZ", Code: "16180330"},
-				}}
+				}
 			},
 			check: func(t *testing.T, data *Data) {
 				assert.Equal(t, "CZ16180330", data.TaxID)
@@ -588,7 +588,7 @@ func TestNewSaleData(t *testing.T) {
 		{
 			name: "self-service kiosk",
 			change: func(pmt *bill.Payment) {
-				pmt.Ext = pmt.Ext.Set(addon.ExtKeyDevice, "KIOSK-3")
+				pmt.Ordering.Identities[1].Code = "KIOSK-3"
 			},
 			check: func(t *testing.T, data *Data) {
 				assert.Equal(t, "KIOSK-3", data.DeviceID)
@@ -715,8 +715,8 @@ func TestNewSaleErrors(t *testing.T) {
 		},
 		{
 			name:   "no unit",
-			change: func(pmt *bill.Payment) { pmt.Ext = pmt.Ext.Delete(addon.ExtKeyUnit) },
-			err:    "[GOBL-CZ-EET-BILL-PAYMENT-08] ($.ext) extensions 'cz-eet-unit' and 'cz-eet-device' are required",
+			change: func(pmt *bill.Payment) { pmt.Ordering.Identities = pmt.Ordering.Identities[1:] },
+			err:    "[GOBL-CZ-EET-BILL-PAYMENT-08] ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each (EET id_jednotky, id_pokl)",
 		},
 		{
 			name:   "no exchange rate",
@@ -809,8 +809,11 @@ func TestEdgeValues(t *testing.T) {
 	number := func(series, code string) func(*bill.Payment) {
 		return func(pmt *bill.Payment) { pmt.Series, pmt.Code = cbc.Code(series), cbc.Code(code) }
 	}
-	ext := func(key cbc.Key, value string) func(*bill.Payment) {
-		return func(pmt *bill.Payment) { pmt.Ext = pmt.Ext.Set(key, cbc.Code(value)) }
+	unit := func(value string) func(*bill.Payment) {
+		return func(pmt *bill.Payment) { pmt.Ordering.Identities[0].Code = cbc.Code(value) }
+	}
+	device := func(value string) func(*bill.Payment) {
+		return func(pmt *bill.Payment) { pmt.Ordering.Identities[1].Code = cbc.Code(value) }
 	}
 	tests := []struct {
 		name   string
@@ -835,33 +838,33 @@ func TestEdgeValues(t *testing.T) {
 			fault:   "[GOBL-CZ-EET-BILL-PAYMENT-04]",
 			message: func(data *Data) { data.Number = "PRG/0001+1" },
 		},
-		{name: "unit 1", change: ext(addon.ExtKeyUnit, "1")},
-		{name: "unit of the interface description", change: ext(addon.ExtKeyUnit, "243")},
-		{name: "unit 999999999", change: ext(addon.ExtKeyUnit, "999999999")},
+		{name: "unit 1", change: unit("1")},
+		{name: "unit of the interface description", change: unit("243")},
+		{name: "unit 999999999", change: unit("999999999")},
 		{
 			name:    "unit 1000000000",
-			change:  ext(addon.ExtKeyUnit, "1000000000"),
+			change:  unit("1000000000"),
 			fault:   "[GOBL-CZ-EET-BILL-PAYMENT-09]",
 			message: func(data *Data) { data.UnitID = "1000000000" },
 		},
 		{
 			name:    "unit 0",
-			change:  ext(addon.ExtKeyUnit, "0"),
+			change:  unit("0"),
 			fault:   "[GOBL-CZ-EET-BILL-PAYMENT-09]",
 			message: func(data *Data) { data.UnitID = "0" },
 		},
-		{name: "device of 20 characters", change: ext(addon.ExtKeyDevice, "ABCDEFGHIJ0123456789")},
+		{name: "device of 20 characters", change: device("ABCDEFGHIJ0123456789")},
 		{
 			name:    "device of 21 characters",
-			change:  ext(addon.ExtKeyDevice, "ABCDEFGHIJ0123456789X"),
+			change:  device("ABCDEFGHIJ0123456789X"),
 			fault:   "[GOBL-CZ-EET-BILL-PAYMENT-10]",
 			message: func(data *Data) { data.DeviceID = "ABCDEFGHIJ0123456789X" },
 		},
-		{name: "device with every symbol", change: ext(addon.ExtKeyDevice, "a.b,c:d;e/f#g-h_i 1")},
-		{name: "device of the interface description", change: ext(addon.ExtKeyDevice, "24/A-6/Brno_2")},
+		{name: "device with every symbol", change: device("a.b,c:d;e/f#g-h_i 1")},
+		{name: "device of the interface description", change: device("24/A-6/Brno_2")},
 		{
 			name:    "device with a symbol EET doesn't take",
-			change:  ext(addon.ExtKeyDevice, "POS+1"),
+			change:  device("POS+1"),
 			fault:   "[GOBL-CZ-EET-BILL-PAYMENT-10]",
 			message: func(data *Data) { data.DeviceID = "POS+1" },
 		},
