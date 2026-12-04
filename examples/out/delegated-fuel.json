@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "fa27725a2abed28c2f3986ceed3d09ed6f3fe8344cb18b393af9e7a72bb69271"
+			"val": "99ee22652ea7c6908f38c4ff781ff7f6c41a51da12b0ffedbac17318b3b3d114"
 		}
 	},
 	"doc": {
@@ -20,10 +20,6 @@
 		"issue_date": "2027-03-22",
 		"issue_time": "15:39:01",
 		"currency": "CZK",
-		"ext": {
-			"cz-eet-device": "Sto3",
-			"cz-eet-unit": "31"
-		},
 		"supplier": {
 			"name": "Pohonné hmoty Vltava a.s.",
 			"tax_id": {
@@ -32,6 +28,16 @@
 			}
 		},
 		"ordering": {
+			"identities": [
+				{
+					"key": "cz-eet-unit",
+					"code": "31"
+				},
+				{
+					"key": "cz-eet-device",
+					"code": "Sto3"
+				}
+			],
 			"issuer": {
 				"name": "Čerpací stanice Brumlík s.r.o.",
 				"tax_id": {

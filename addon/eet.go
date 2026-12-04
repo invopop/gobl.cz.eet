@@ -1,8 +1,8 @@
 // Package addon provides the cz-eet-v1 GOBL addon for Czech EET 2.0 sales
-// recording: the extensions that say where a sale happened, whether it is
-// income of several taxpayers and which lines load prepaid credit, the
-// payment means key for credit drawn, the stamp for the confirmation code,
-// and the rules a payment must meet before it can be sent.
+// recording: the identities that say where a sale happened, the extensions
+// that say whether it is income of several taxpayers and which lines load
+// prepaid credit, the payment means key for credit drawn, the stamp for the
+// confirmation code, and the rules a payment must meet before it can be sent.
 package addon
 
 import (
@@ -72,6 +72,7 @@ func newAddon() *tax.AddonDef {
 			},
 		},
 		Extensions: extensions,
+		Identities: identities,
 		Stamps:     stamps,
 	}
 }

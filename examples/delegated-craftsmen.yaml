@@ -7,8 +7,6 @@ code: "22"
 issue_date: "2027-03-22"
 issue_time: "15:39:01"
 ext:
-  cz-eet-unit: "35871"
-  cz-eet-device: "3"
   cz-eet-multiple-taxpayers: "true"
 
 supplier:
@@ -16,6 +14,13 @@ supplier:
   tax_id:
     country: "CZ"
     code: "27182827"
+
+ordering:
+  identities:
+    - key: "cz-eet-unit"
+      code: "35871"
+    - key: "cz-eet-device"
+      code: "3"
 
 lines:
   - amount: "25000.00"

@@ -10,7 +10,6 @@ import (
 	"github.com/invopop/gobl.cz.eet/addon"
 	"github.com/invopop/gobl/bill"
 	"github.com/invopop/gobl/cal"
-	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/currency"
 	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
@@ -31,13 +30,15 @@ func TestRegimeFromSupplier(t *testing.T) {
 		Code:      "000135",
 		IssueDate: cal.MakeDate(2027, 1, 9),
 		IssueTime: cal.NewTime(16, 45, 36),
-		Ext: tax.ExtensionsOf(cbc.CodeMap{
-			addon.ExtKeyUnit:   "303",
-			addon.ExtKeyDevice: "POS-1",
-		}),
 		Supplier: &org.Party{
 			Name:  "Kavárna u Mostu s.r.o.",
 			TaxID: &tax.Identity{Country: "CZ", Code: "25596641"},
+		},
+		Ordering: &bill.Ordering{
+			Identities: []*org.Identity{
+				{Key: addon.IdentityKeyUnit, Code: "303"},
+				{Key: addon.IdentityKeyDevice, Code: "POS-1"},
+			},
 		},
 		Lines:   []*bill.PaymentLine{{Amount: num.MakeAmount(20500, 2)}},
 		Methods: []*pay.Record{{Key: pay.MeansKeyCash}},

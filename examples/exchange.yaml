@@ -6,15 +6,19 @@ series: "KASA3"
 code: "88140"
 issue_date: "2027-08-15"
 issue_time: "16:47:06"
-ext:
-  cz-eet-unit: "81"
-  cz-eet-device: "Kasa3"
 
 supplier:
   name: "Oděvy Novák s.r.o."
   tax_id:
     country: "CZ"
     code: "00000019"
+
+ordering:
+  identities:
+    - key: "cz-eet-unit"
+      code: "81"
+    - key: "cz-eet-device"
+      code: "Kasa3"
 
 lines:
   - refund: true

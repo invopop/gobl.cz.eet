@@ -6,8 +6,6 @@ code: "22"
 issue_date: "2027-05-15"
 issue_time: "10:32:01"
 ext:
-  cz-eet-unit: "555002"
-  cz-eet-device: "5/5583"
   cz-eet-multiple-taxpayers: "true"
 
 supplier:
@@ -17,6 +15,11 @@ supplier:
     code: "14142147"
 
 ordering:
+  identities:
+    - key: "cz-eet-unit"
+      code: "555002"
+    - key: "cz-eet-device"
+      code: "5/5583"
   issuer:
     name: "Parkuj v klidu s.r.o."
     tax_id:

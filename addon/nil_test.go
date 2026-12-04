@@ -44,7 +44,9 @@ func TestPaymentsWithNilParts(t *testing.T) {
 		"supplier without tax ID":  func(p *bill.Payment) { p.Supplier.TaxID = nil },
 		"no issue time":            func(p *bill.Payment) { p.IssueTime = nil },
 		"payee without tax ID":     func(p *bill.Payment) { p.Payee = &org.Party{Name: "Petr Svoboda"} },
-		"issuer without tax ID":    func(p *bill.Payment) { p.Ordering = &bill.Ordering{Issuer: &org.Party{Name: "Petr Svoboda"}} },
+		"issuer without tax ID":    func(p *bill.Payment) { p.Ordering.Issuer = &org.Party{Name: "Petr Svoboda"} },
+		"no ordering":              func(p *bill.Payment) { p.Ordering = nil },
+		"nil identity":             func(p *bill.Payment) { p.Ordering.Identities = []*org.Identity{nil} },
 		"ordering without issuer":  func(p *bill.Payment) { p.Ordering = &bill.Ordering{} },
 		"empty extensions":         func(p *bill.Payment) { p.Ext = tax.Extensions{} },
 		"method, empty extensions": func(p *bill.Payment) { p.Methods[0].Ext = tax.Extensions{} },
@@ -64,6 +66,8 @@ func TestPaymentsWithNilParts(t *testing.T) {
 					addon.PrepaidDrawn(pmt)
 					addon.PrepaidLoaded(pmt)
 					addon.SaleNumber(pmt)
+					addon.UnitID(pmt)
+					addon.DeviceID(pmt)
 				}, "%s, %s, calculated %v", name, example, calculate)
 			}
 		}

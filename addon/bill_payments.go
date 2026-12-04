@@ -4,9 +4,11 @@ import (
 	"regexp"
 
 	"github.com/invopop/gobl/bill"
+	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/currency"
 	"github.com/invopop/gobl/l10n"
 	"github.com/invopop/gobl/num"
+	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/rules/is"
 	"github.com/invopop/gobl/tax"
@@ -170,16 +172,10 @@ func billPaymentRules() *rules.Set {
 				),
 			),
 		),
+		rules.Assert("08", "ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each (EET id_jednotky, id_pokl)",
+			is.Func("one unit and one device", hasUnitAndDevice),
+		),
 		rules.Field("ext",
-			rules.Assert("08", "extensions 'cz-eet-unit' and 'cz-eet-device' are required",
-				tax.ExtensionsRequire(ExtKeyUnit, ExtKeyDevice),
-			),
-			rules.Assert("09", "extension 'cz-eet-unit' must be a number from 1 to 999999999 (EET id_jednotky)",
-				tax.ExtensionHasValidCode(ExtKeyUnit),
-			),
-			rules.Assert("10", "extension 'cz-eet-device' must be 1 to 20 letters, digits, spaces or . , : ; / # - _ (EET id_pokl)",
-				tax.ExtensionHasValidCode(ExtKeyDevice),
-			),
 			rules.Assert("17", "extension 'cz-eet-multiple-taxpayers' must be 'true' or 'false' (EET povereni_vice_popl)",
 				tax.ExtensionHasValidCode(ExtKeyMultipleTaxpayers),
 			),
@@ -215,6 +211,16 @@ func billPaymentRules() *rules.Set {
 			is.Func("prepaid credit loaded fits", prepaidLoadedFits),
 		),
 		rules.Field("ordering",
+			rules.Field("identities",
+				rules.Each(
+					rules.Assert("09", "identity 'cz-eet-unit' must be a number from 1 to 999999999 (EET id_jednotky)",
+						is.Func("unit code fits", identityCodeFits(IdentityKeyUnit, unitPattern)),
+					),
+					rules.Assert("10", "identity 'cz-eet-device' must be 1 to 20 letters, digits, spaces or . , : ; / # - _ (EET id_pokl)",
+						is.Func("device code fits", identityCodeFits(IdentityKeyDevice, devicePattern)),
+					),
+				),
+			),
 			rules.Field("issuer",
 				rules.Field("tax_id",
 					rules.Assert("15", "ordering issuer tax ID with a code is required (EET eic_popl)",
@@ -358,6 +364,40 @@ func prepaidDrawnFits(val any) bool {
 		return true
 	}
 	return withinMaxAmount(PrepaidDrawn(pmt))
+}
+
+// hasUnitAndDevice checks the payment has one ordering identity of each.
+func hasUnitAndDevice(val any) bool {
+	pmt, ok := val.(*bill.Payment)
+	if !ok {
+		return true
+	}
+	if pmt.Ordering == nil {
+		return false
+	}
+	units, devices := 0, 0
+	for _, id := range pmt.Ordering.Identities {
+		switch {
+		case id == nil:
+		case id.Key == IdentityKeyUnit:
+			units++
+		case id.Key == IdentityKeyDevice:
+			devices++
+		}
+	}
+	return units == 1 && devices == 1
+}
+
+// identityCodeFits checks the code of an identity with the key against its
+// pattern, and passes identities with other keys.
+func identityCodeFits(key cbc.Key, pattern *regexp.Regexp) func(any) bool {
+	return func(val any) bool {
+		id, ok := val.(*org.Identity)
+		if !ok || id == nil || id.Key != key {
+			return true
+		}
+		return pattern.MatchString(id.Code.String())
+	}
 }
 
 // prepaidLoadedFits leaves a missing exchange rate to rule 02.

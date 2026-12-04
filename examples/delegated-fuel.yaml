@@ -6,9 +6,6 @@ series: "1234-812"
 code: "9"
 issue_date: "2027-03-22"
 issue_time: "15:39:01"
-ext:
-  cz-eet-unit: "31"
-  cz-eet-device: "Sto3"
 
 supplier:
   name: "Pohonné hmoty Vltava a.s."
@@ -17,6 +14,11 @@ supplier:
     code: "11892072"
 
 ordering:
+  identities:
+    - key: "cz-eet-unit"
+      code: "31"
+    - key: "cz-eet-device"
+      code: "Sto3"
   issuer:
     name: "Čerpací stanice Brumlík s.r.o."
     tax_id:

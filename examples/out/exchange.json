@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "e2f09142062dbe49d3e75a6cfd4751f9c1853b1ead5e2c3d90c021d49859e18b"
+			"val": "d40f8fa02094d97bbb1d7db5df04fec332e5f65d7df7eb1909f13e0371ac3e14"
 		}
 	},
 	"doc": {
@@ -20,16 +20,24 @@
 		"issue_date": "2027-08-15",
 		"issue_time": "16:47:06",
 		"currency": "CZK",
-		"ext": {
-			"cz-eet-device": "Kasa3",
-			"cz-eet-unit": "81"
-		},
 		"supplier": {
 			"name": "Oděvy Novák s.r.o.",
 			"tax_id": {
 				"country": "CZ",
 				"code": "00000019"
 			}
+		},
+		"ordering": {
+			"identities": [
+				{
+					"key": "cz-eet-unit",
+					"code": "81"
+				},
+				{
+					"key": "cz-eet-device",
+					"code": "Kasa3"
+				}
+			]
 		},
 		"lines": [
 			{

@@ -82,8 +82,8 @@ func newData(pmt *bill.Payment) (*Data, error) {
 	}
 	data := &Data{
 		TaxID:    pmt.Supplier.TaxID.String(),
-		UnitID:   pmt.Ext.Get(addon.ExtKeyUnit).String(),
-		DeviceID: pmt.Ext.Get(addon.ExtKeyDevice).String(),
+		UnitID:   addon.UnitID(pmt),
+		DeviceID: addon.DeviceID(pmt),
 		Number:   addon.SaleNumber(pmt),
 		SoldAt:   soldAt(pmt).Format(timeFormat),
 		Total:    total.String(),

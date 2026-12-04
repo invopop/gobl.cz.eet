@@ -6,15 +6,19 @@ series: "GYM"
 code: "003210"
 issue_date: "2027-06-21"
 issue_time: "20:00:45"
-ext:
-  cz-eet-unit: "1551"
-  cz-eet-device: "0001"
 
 supplier:
   name: "Fitness Vltava s.r.o."
   tax_id:
     country: "CZ"
     code: "27182819"
+
+ordering:
+  identities:
+    - key: "cz-eet-unit"
+      code: "1551"
+    - key: "cz-eet-device"
+      code: "0001"
 
 lines:
   - amount: "290.00"

@@ -47,15 +47,19 @@ series: "PRG"
 code: "000135"
 issue_date: "2027-01-09"
 issue_time: "16:45:36"
-ext:
-  cz-eet-unit: "303"
-  cz-eet-device: "POS-1"
 
 supplier:
   name: "Kavárna u Mostu s.r.o."
   tax_id:
     country: "CZ"
     code: "25596641"
+
+ordering:
+  identities:
+    - key: "cz-eet-unit"
+      code: "303"
+    - key: "cz-eet-device"
+      code: "POS-1"
 
 lines:
   - amount: "205.00"
@@ -68,10 +72,15 @@ That is all a payment needs. GOBL fills in the rest when it calculates the
 payment: the `receipt` type, the regime and the currency from the supplier's
 tax ID, the amount of a single method, and the total.
 
+The unit and device are identifiers, values the merchant chooses rather than
+codes from a list, so they go in the payment's `ordering.identities`, the
+context of the sale, as GOBL keeps free values in identities and closed lists
+in extensions.
+
 | Key | Kind | EET item |
 | --- | --- | --- |
-| `cz-eet-unit` | Extension in the payment's `ext` | `id_jednotky`, the recording unit number from DIS+ |
-| `cz-eet-device` | Extension in the payment's `ext` | `id_pokl`, the end device within the unit |
+| `cz-eet-unit` | Identity in `ordering.identities` | `id_jednotky`, the recording unit number from DIS+ |
+| `cz-eet-device` | Identity in `ordering.identities` | `id_pokl`, the end device within the unit |
 | `prepaid` | Payment method key qualifier, as in `other+prepaid` | `cerp_zuct`, the part drawn from prepaid credit |
 | `cz-eet-prepaid-load` | Extension in a line's `ext`, value `true` or `false` | `urceno_cerp_zuct`, the part loaded onto prepaid credit |
 | `ordering.issuer` | Party in the payment | `eic_popl` and `eic_poverujiciho`, for a sale recorded under a delegation |
@@ -89,8 +98,8 @@ Administration recommends two messages instead (item description,
 returnable packaging, example 3).
 
 The rules ask for what the message needs and a payment may lack: the
-`receipt` type, a Czech supplier tax ID, an issue time, the unit and device
-extensions, CZK or an exchange rate to CZK, a series and code that fit
+`receipt` type, a Czech supplier tax ID, an issue time, one unit and one
+device identity, CZK or an exchange rate to CZK, a series and code that fit
 `porad_cis`, and a total, and parts drawn from or loaded onto prepaid credit,
 within ±99,999,999.99 CZK. The two yes-or-no extensions take `true` or
 `false`, each in its own place: `cz-eet-prepaid-load` on a line and
@@ -227,8 +236,9 @@ income it is as the supplier and whoever records it as the ordering issuer
 
 Whoever records the sale sends it from their own recording unit
 (`cz-eet-unit`) and signs it with their own certificate, whose tax ID should
-be the one in `eic_popl`, or the service adds warning 1. The payee, who receives the money, isn't part of the
-message.
+be the one in `eic_popl`, or the service adds warning 1. Its `ordering` holds
+both the `issuer` and the unit and device `identities`. The payee, who
+receives the money, isn't part of the message.
 
 `NewSale` makes a new message, with its own UUID, on every call, and `Sign`
 sets its send time and signs it once, so build one per attempt;

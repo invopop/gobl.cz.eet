@@ -32,13 +32,15 @@ func testPayment() *bill.Payment {
 		IssueDate: cal.MakeDate(2027, 1, 9),
 		IssueTime: cal.NewTime(16, 45, 36),
 		Currency:  currency.CZK,
-		Ext: tax.ExtensionsOf(cbc.CodeMap{
-			addon.ExtKeyUnit:   "303",
-			addon.ExtKeyDevice: "POS-1",
-		}),
 		Supplier: &org.Party{
 			Name:  "Kavárna u Mostu s.r.o.",
 			TaxID: &tax.Identity{Country: "CZ", Code: "25596641"},
+		},
+		Ordering: &bill.Ordering{
+			Identities: []*org.Identity{
+				{Key: addon.IdentityKeyUnit, Code: "303"},
+				{Key: addon.IdentityKeyDevice, Code: "POS-1"},
+			},
 		},
 		Lines: []*bill.PaymentLine{
 			{Amount: num.MakeAmount(6500, 2)},
@@ -47,6 +49,11 @@ func testPayment() *bill.Payment {
 			{Key: pay.MeansKeyCash},
 		},
 	}
+}
+
+// identify adds an ordering identity to the payment.
+func identify(pmt *bill.Payment, key cbc.Key, code cbc.Code) {
+	pmt.Ordering.Identities = append(pmt.Ordering.Identities, &org.Identity{Key: key, Code: code})
 }
 
 // inEUR moves the payment to EUR at 25.125 CZK.
@@ -157,37 +164,59 @@ func TestPaymentRules(t *testing.T) {
 			// A business customer paying by bank transfer: the payment
 			// has the addon but no unit or device, as nothing was taken
 			// in person.
-			name:   "no extensions",
-			change: func(pmt *bill.Payment) { pmt.Ext = tax.Extensions{} },
-			err:    "[GOBL-CZ-EET-BILL-PAYMENT-08] ($.ext) extensions 'cz-eet-unit' and 'cz-eet-device' are required",
+			name:   "no ordering",
+			change: func(pmt *bill.Payment) { pmt.Ordering = nil },
+			err:    "[GOBL-CZ-EET-BILL-PAYMENT-08] ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each (EET id_jednotky, id_pokl)",
 		},
 		{
-			name: "no unit",
-			change: func(pmt *bill.Payment) {
-				pmt.Ext = tax.ExtensionsOf(cbc.CodeMap{addon.ExtKeyDevice: "POS-1"})
-			},
-			err: "[GOBL-CZ-EET-BILL-PAYMENT-08] ($.ext) extensions 'cz-eet-unit' and 'cz-eet-device' are required",
+			name:   "no identities",
+			change: func(pmt *bill.Payment) { pmt.Ordering.Identities = nil },
+			err:    "[GOBL-CZ-EET-BILL-PAYMENT-08] ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each",
 		},
 		{
-			name: "no device",
+			name:   "no unit",
+			change: func(pmt *bill.Payment) { pmt.Ordering.Identities = pmt.Ordering.Identities[1:] },
+			err:    "[GOBL-CZ-EET-BILL-PAYMENT-08] ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each",
+		},
+		{
+			name:   "no device",
+			change: func(pmt *bill.Payment) { pmt.Ordering.Identities = pmt.Ordering.Identities[:1] },
+			err:    "[GOBL-CZ-EET-BILL-PAYMENT-08] ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each",
+		},
+		{
+			name: "two units",
 			change: func(pmt *bill.Payment) {
-				pmt.Ext = tax.ExtensionsOf(cbc.CodeMap{addon.ExtKeyUnit: "303"})
+				identify(pmt, addon.IdentityKeyUnit, "304")
 			},
-			err: "[GOBL-CZ-EET-BILL-PAYMENT-08] ($.ext) extensions 'cz-eet-unit' and 'cz-eet-device' are required",
+			err: "[GOBL-CZ-EET-BILL-PAYMENT-08] ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each",
+		},
+		{
+			name: "two devices",
+			change: func(pmt *bill.Payment) {
+				identify(pmt, addon.IdentityKeyDevice, "POS-2")
+			},
+			err: "[GOBL-CZ-EET-BILL-PAYMENT-08] ordering identities 'cz-eet-unit' and 'cz-eet-device' are required, one of each",
+		},
+		{
+			// Other identities are the app's own and EET ignores them.
+			name: "another identity",
+			change: func(pmt *bill.Payment) {
+				identify(pmt, "shop-code", "PRG-01")
+			},
 		},
 		{
 			name: "unit with a leading zero",
 			change: func(pmt *bill.Payment) {
-				pmt.Ext = pmt.Ext.Set(addon.ExtKeyUnit, "0303")
+				pmt.Ordering.Identities[0].Code = "0303"
 			},
-			err: "[GOBL-CZ-EET-BILL-PAYMENT-09] ($.ext) extension 'cz-eet-unit' must be a number from 1 to 999999999",
+			err: "[GOBL-CZ-EET-BILL-PAYMENT-09] ($.ordering.identities[0]) identity 'cz-eet-unit' must be a number from 1 to 999999999 (EET id_jednotky)",
 		},
 		{
 			name: "device with an accented letter",
 			change: func(pmt *bill.Payment) {
-				pmt.Ext = pmt.Ext.Set(addon.ExtKeyDevice, "POKLADNA-Č1")
+				pmt.Ordering.Identities[1].Code = "POKLADNA-Č1"
 			},
-			err: "[GOBL-CZ-EET-BILL-PAYMENT-10] ($.ext) extension 'cz-eet-device' must be 1 to 20 letters",
+			err: "[GOBL-CZ-EET-BILL-PAYMENT-10] ($.ordering.identities[1]) identity 'cz-eet-device' must be 1 to 20 letters",
 		},
 		{
 			name: "total over the EET limit",
@@ -861,10 +890,10 @@ func TestPrepaidLoadRules(t *testing.T) {
 // delegated makes the payment one recorded by the ordering issuer on the
 // supplier's behalf.
 func delegated(pmt *bill.Payment) {
-	pmt.Ordering = &bill.Ordering{Issuer: &org.Party{
+	pmt.Ordering.Issuer = &org.Party{
 		Name:  "Čerpací stanice Brumlík s.r.o.",
 		TaxID: &tax.Identity{Country: "CZ", Code: "36055514"},
-	}}
+	}
 }
 
 // sharedIncome marks the payment as income of several taxpayers.
