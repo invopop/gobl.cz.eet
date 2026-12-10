@@ -239,9 +239,10 @@ func (c *Client) Sign(sale *Sale) ([]byte, error) {
 }
 
 // Send signs and posts the sale, which can't have been signed before, and
-// reads the reply as ParseResponse does; a context deadline under MinTimeout
-// cuts the wait short, and errors about a reply carry its transaction ID, when
-// the service sent one.
+// reads the reply as ParseResponse does, keeping the request and the reply
+// in the response whenever it returns one; a context deadline under
+// MinTimeout cuts the wait short, and errors about a reply carry its
+// transaction ID, when the service sent one.
 func (c *Client) Send(ctx context.Context, sale *Sale) (*Response, error) {
 	if c == nil || c.conn == nil {
 		return nil, ErrValidation.WithMessage("client must be created with New")
@@ -288,6 +289,7 @@ func (c *Client) Send(ctx context.Context, sale *Sale) (*Response, error) {
 	reply, err := readReply(data, sale, tr)
 	if reply != nil {
 		reply.TransactionID = transactionID
+		reply.Request, reply.Reply = request, data
 	}
 	if err != nil {
 		return reply, withTransaction(err, transactionID)

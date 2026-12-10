@@ -198,7 +198,10 @@ answers another message is `ErrConnection`.
 `Response.TransactionID` is the `X-Global-Transaction-Id` the service tags
 the exchange with, for tracing it with the Financial Administration
 (interface description, 5.4); errors about a reply carry it too, when the
-service sent one. The client waits 10 seconds for a reply by default; `WithTimeout`
+service sent one. `Response.Request` and `Response.Reply` are the signed
+request and the reply as they went and came back, for an app that keeps
+them; only `Send` fills them, on a confirmation and on an error reply alike.
+The client waits 10 seconds for a reply by default; `WithTimeout`
 changes that, but not below the 2 seconds the EET Act sets (`MinTimeout`).
 The client speaks HTTP/1.1 over TLS 1.2 or higher, follows no redirects, and
 takes a proxy from the environment (`HTTPS_PROXY`). With `DEBUG=true` in the environment, the client
