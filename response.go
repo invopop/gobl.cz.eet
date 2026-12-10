@@ -22,6 +22,11 @@ type Response struct {
 	// TransactionID is the X-Global-Transaction-Id the service tagged the
 	// exchange with (interface description, 5.4), which only Send sees.
 	TransactionID string `xml:"-"`
+
+	// Request is the signed message Send posted and Reply the reply as it
+	// came back, which only Send fills.
+	Request []byte `xml:"-"`
+	Reply   []byte `xml:"-"`
 }
 
 // ResponseHeader (Hlavicka) of a response.

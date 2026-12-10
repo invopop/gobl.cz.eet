@@ -428,6 +428,37 @@ func TestSendHandBuiltSaleConfirmed(t *testing.T) {
 	assert.NotEmpty(t, res.Confirmation.POK)
 }
 
+// The response keeps the request as sent and the reply as received, on a
+// confirmation and on an error reply.
+func TestSendKeepsRequestAndReply(t *testing.T) {
+	tests := []struct {
+		name  string
+		reply string
+		uuid  string
+	}{
+		{name: "confirmation", reply: "confirmation", uuid: confirmationUUID},
+		{name: "error reply", reply: "error-schema", uuid: errorSchemaUUID},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			reply := readResponse(t, tt.reply)
+			var received []byte
+			s := newTestService(t, func(w http.ResponseWriter, r *http.Request) {
+				received, _ = io.ReadAll(r.Body)
+				_, _ = w.Write(reply)
+			})
+			s.client.trust = playgroundTrust()
+			sale := errorSale()
+			sale.Header.UUID = tt.uuid
+			res, _ := s.client.Send(context.Background(), sale)
+			require.NotNil(t, res)
+			require.NotEmpty(t, received)
+			assert.Equal(t, received, res.Request)
+			assert.Equal(t, reply, res.Reply)
+		})
+	}
+}
+
 // A message in verification mode is never recorded, so a confirmation for
 // one is refused.
 func TestSendVerificationWithConfirmation(t *testing.T) {
